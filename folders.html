@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HDIMS – Family Folders</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="nav-logo" onclick="window.location.href='dashboard.html'" style="cursor:pointer;">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M12 8v8M8 12h8" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <div class="nav-logo-text">
+      <span class="brand">HDIMS</span>
+      <span class="tagline">Health Data Information & Management System</span>
+    </div>
+  </div>
+  <div class="nav-divider hide-mobile"></div>
+  <div class="nav-links" id="mainNav"></div>
+  <div class="nav-spacer"></div>
+  <div class="nav-avatar" id="navAvatar"></div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- ══════════════════ FOLDER VIEW ══════════════════ -->
+  <div id="folderView">
+
+    <div class="page-header">
+      <div>
+        <h1>Family Health Folders</h1>
+        <p>Each folder stores medical records for one family member.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openNewFolderModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:16px;height:16px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Family Member
+      </button>
+    </div>
+
+    <!-- Search bar -->
+    <div class="files-toolbar">
+      <div class="search-box" style="flex:1;max-width:360px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="folderSearch" placeholder="Search family members…" oninput="renderFolders()">
+      </div>
+    </div>
+
+    <!-- Folders Grid -->
+    <div id="foldersGrid" class="folder-grid"></div>
+
+  </div>
+
+  <!-- ══════════════════ FILE VIEW ══════════════════ -->
+  <div id="fileView" class="hidden">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb" id="fileBreadcrumb"></div>
+
+    <div class="page-header">
+      <div>
+        <h1 id="fileViewTitle">Files</h1>
+        <p id="fileViewSub" class="text-muted"></p>
+      </div>
+      <button class="btn btn-primary" onclick="openUploadModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:16px;height:16px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload File
+      </button>
+    </div>
+
+    <!-- Search + Filters -->
+    <div class="files-toolbar" style="flex-wrap:wrap;">
+      <div class="search-box" style="flex:1;min-width:200px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="fileSearch" placeholder="Search by file name…" oninput="renderFiles()">
+      </div>
+      <select class="filter-select" id="monthFilter" onchange="renderFiles()">
+        <option value="">All Months</option>
+      </select>
+      <select class="filter-select" id="typeFilter" onchange="renderFiles()">
+        <option value="">All Types</option>
+        <option value="pdf">PDF</option>
+        <option value="image">Images</option>
+        <option value="doc">Documents</option>
+      </select>
+    </div>
+
+    <!-- File List -->
+    <div id="fileList" class="file-list"></div>
+
+  </div>
+
+</div>
+
+<!-- ══ MODAL: New Folder ══ -->
+<div class="modal-overlay" id="newFolderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Family Member</h3>
+      <button class="modal-close" onclick="closeModal('newFolderModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="fnName">Member Name <span class="req">*</span></label>
+        <input class="form-input" type="text" id="fnName" placeholder="e.g. Mother, Father, Child" oninput="clearFieldError('fnName')">
+        <div class="form-error" id="fnNameError"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fnRelation">Relation</label>
+        <select class="form-select" id="fnRelation">
+          <option value="self">Self</option>
+          <option value="mother">Mother</option>
+          <option value="father">Father</option>
+          <option value="child">Child</option>
+          <option value="grandmother">Grandmother</option>
+          <option value="grandfather">Grandfather</option>
+          <option value="wife">Wife</option>
+          <option value="husband">Husband</option>
+          <option value="sibling">Sibling</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Folder Color</label>
+        <div class="color-picker" id="colorPicker"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('newFolderModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createFolder()">Create Folder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Rename Folder ══ -->
+<div class="modal-overlay" id="renameFolderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Rename Folder</h3>
+      <button class="modal-close" onclick="closeModal('renameFolderModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="renameFolderId">
+      <div class="form-group">
+        <label class="form-label" for="renameInput">New Name <span class="req">*</span></label>
+        <input class="form-input" type="text" id="renameInput" placeholder="Enter new name" oninput="clearFieldError('renameInput')">
+        <div class="form-error" id="renameInputError"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('renameFolderModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doRename()">Save Name</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Upload File ══ -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h3>Upload Medical File</h3>
+      <button class="modal-close" onclick="closeModal('uploadModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="uploadFolderId">
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave()" ondrop="onDrop(event)">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h4>Drop your file here</h4>
+        <p>or <label onclick="event.stopPropagation(); document.getElementById('fileInput').click()">browse to choose</label></p>
+        <p style="margin-top:6px;font-size:12px;color:var(--muted);">PDF, JPG, PNG, DOCX — max 10 MB</p>
+        <input type="file" id="fileInput" style="display:none;" accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.txt" onchange="handleFileSelect(this)">
+      </div>
+      <div id="filePreviewWrap"></div>
+      <div class="form-group" style="margin-top:16px;">
+        <label class="form-label" for="uploadNote">Notes (optional)</label>
+        <input class="form-input" type="text" id="uploadNote" placeholder="e.g. Dr. Sharma, Apollo Hospital, routine checkup">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('uploadModal')">Cancel</button>
+      <button class="btn btn-primary" id="uploadSubmitBtn" onclick="doUpload()" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:15px;height:15px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload File
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: View File ══ -->
+<div class="modal-overlay" id="viewFileModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h3 id="viewFileName">File</h3>
+      <button class="modal-close" onclick="closeModal('viewFileModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="view-file-preview" id="viewFileContent"></div>
+      <div id="viewFileMeta" style="margin-top:12px;font-size:13px;color:var(--muted);text-align:center;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('viewFileModal')">Close</button>
+      <a id="viewFileDownloadLink" class="btn btn-primary" download="">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:15px;height:15px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/script.js"></script>
+<script>
+const session = JSON.parse(localStorage.getItem("user"));
+
+if (!session) {
+  window.location.href = "index.html";
+}
+
+const userId = session.id;
+if (!session) throw new Error('Not logged in');
+
+buildNav('folders');
+buildAvatar();
+
+let currentFolderId = null;
+let selectedFileData = null;
+let openMenuId = null;
+
+// ── Build month filter options ──
+(function buildMonthFilter() {
+  const sel = document.getElementById('monthFilter');
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const now = new Date();
+  for (let y = now.getFullYear(); y >= now.getFullYear() - 2; y--) {
+    const maxM = y === now.getFullYear() ? now.getMonth() : 11;
+    for (let m = maxM; m >= 0; m--) {
+      const val = `${y}-${String(m+1).padStart(2,'0')}`;
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = `${months[m]} ${y}`;
+      sel.appendChild(opt);
+    }
+  }
+})();
+
+// ── Init: check for hash or search param ──
+function init() {
+  const hash   = window.location.hash.slice(1);
+  const search = new URLSearchParams(window.location.search).get('search');
+
+  if (hash === 'new') {
+    openNewFolderModal();
+  } else if (hash) {
+    const folder = Folders.getAll(session.userId).find(f => f.id === hash);
+    if (folder) { openFolder(folder); return; }
+  }
+
+  if (search) {
+    document.getElementById('fileSearch').value = search;
+  }
+
+  // renderFolders();
+}
+
+// ── Build color picker ──
+function buildColorPicker() {
+  const colors = ['blue', 'pink', 'green', 'orange', 'purple', 'teal'];
+  const colorNames = { blue:'Blue', pink:'Pink', green:'Green', orange:'Orange', purple:'Purple', teal:'Teal' };
+  const swatches = { blue:'#DBEAFE', pink:'#FCE7F3', green:'#D1FAE5', orange:'#FEF3C7', purple:'#EDE9FE', teal:'#CCFBF1' };
+  const accents  = { blue:'#1A56DB', pink:'#DB2777', green:'#059669', orange:'#D97706', purple:'#7C3AED', teal:'#0D9488' };
+  const picker = document.getElementById('colorPicker');
+  picker.innerHTML = colors.map((c, i) => `
+    <div class="color-swatch${i === 0 ? ' checked' : ''}" id="swatch_${c}"
+         style="background:${swatches[c]};border-color:${accents[c]};"
+         title="${colorNames[c]}"
+         onclick="selectColor('${c}')">
+    </div>`).join('');
+  window._selectedColor = 'blue';
+}
+
+function selectColor(color) {
+  document.querySelectorAll('.color-swatch').forEach(el => el.classList.remove('checked'));
+  const el = document.getElementById('swatch_' + color);
+  if (el) el.classList.add('checked');
+  window._selectedColor = color;
+}
+
+// ── Open new folder modal ──
+function openNewFolderModal() {
+  document.getElementById('fnName').value = '';
+  document.getElementById('fnRelation').value = 'self';
+  buildColorPicker();
+  openModal('newFolderModal');
+  setTimeout(() => document.getElementById('fnName').focus(), 100);
+}
+
+// ── Render Folders ──
+function renderFolders() {
+
+  fetch(`http://localhost:3000/folders/${userId}`)
+    .then(res => res.json())
+    .then(folders => {
+
+      const grid = document.getElementById("foldersGrid");
+      grid.innerHTML = "";
+
+      if (!folders.length) {
+        grid.innerHTML = "<p>No folders found</p>";
+        return;
+      }
+
+      folders.forEach(f => {
+
+        const card = document.createElement("div");
+        card.className = "folder-card";
+
+        card.innerHTML = `
+          <div class="folder-icon">${folderSVG(f.color)}</div>
+          <div class="folder-name">${f.name}</div>
+          <div class="folder-meta">${f.relation}</div>
+        `;
+
+        card.onclick = () => openFolderFromDB(f.id, f.name, f.relation);
+
+        grid.appendChild(card);
+      });
+
+    });
+}
+
+// ── Toggle / close folder menus ──
+function toggleFolderMenu(id) {
+  if (openMenuId && openMenuId !== id) {
+    document.getElementById('dropdown_' + openMenuId)?.style.setProperty('display', 'none');
+  }
+  const dd = document.getElementById('dropdown_' + id);
+  if (!dd) return;
+  const isOpen = dd.style.display !== 'none';
+  dd.style.display = isOpen ? 'none' : 'block';
+  openMenuId = isOpen ? null : id;
+}
+function closeAllMenus() {
+  if (openMenuId) {
+    document.getElementById('dropdown_' + openMenuId)?.style.setProperty('display', 'none');
+    openMenuId = null;
+  }
+}
+document.addEventListener('click', () => closeAllMenus());
+
+// ── Open Folder (File View) ──
+function openFolder(folder) {
+  currentFolderId = folder.id;
+  window.location.hash = folder.id;
+
+  document.getElementById('folderView').classList.add('hidden');
+  document.getElementById('fileView').classList.remove('hidden');
+
+  document.getElementById('fileViewTitle').textContent = folder.name + '\'s Records';
+  document.getElementById('fileViewSub').textContent = 'Medical records for ' + folder.name + ' · ' + folder.relation;
+
+  // Breadcrumb
+  document.getElementById('fileBreadcrumb').innerHTML = `
+    <a onclick="goBack()">Family Folders</a>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><polyline points="9 18 15 12 9 6"/></svg>
+    <span>${folder.name}</span>`;
+
+  // Clear search/filter
+  document.getElementById('fileSearch').value = '';
+  document.getElementById('monthFilter').value = '';
+  document.getElementById('typeFilter').value = '';
+
+}
+
+function goBack() {
+  currentFolderId = null;
+  window.location.hash = '';
+  document.getElementById('fileView').classList.add('hidden');
+  document.getElementById('folderView').classList.remove('hidden');
+  renderFolders();
+}
+
+// ── Create Folder ──
+function createFolder() {
+  const name = document.getElementById("fnName").value;
+  const relation = document.getElementById("fnRelation").value;
+  const color = "blue";
+
+  if (!name) {
+    alert("Enter folder name");
+    return;
+  }
+
+  Folders.create(userId, name, relation, color)
+    .then(msg => {
+      alert(msg);
+
+      closeModal("newFolderModal");
+
+      loadFolders(); 
+    });
+}
+
+
+// ── Rename ──
+function openRename(id, name) {
+  document.getElementById('renameFolderId').value = id;
+  document.getElementById('renameInput').value    = name;
+  openModal('renameFolderModal');
+  setTimeout(() => document.getElementById('renameInput').focus(), 100);
+}
+function doRename() {
+
+  const id = document.getElementById('renameFolderId').value;
+  const name = document.getElementById('renameInput').value.trim();
+
+  if (!name) return alert("Enter name");
+
+  fetch(`http://localhost:3000/folders/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name })
+  })
+  .then(res => res.text())
+  .then(msg => {
+    alert(msg);
+    closeModal('renameFolderModal');
+    renderFolders();
+  });
+}
+
+// ── Delete Folder ──
+function deleteFolder(id, name) {
+
+  if (!confirm(`Delete ${name}?`)) return;
+
+  fetch(`http://localhost:3000/folders/${id}`, {
+    method: "DELETE"
+  })
+  .then(res => res.text())
+  .then(msg => {
+    alert(msg);
+    renderFolders();
+  });
+}
+
+
+function matchType(mimeType, filter) {
+  if (!mimeType) return filter === 'doc';
+  if (filter === 'pdf')   return mimeType.includes('pdf');
+  if (filter === 'image') return mimeType.includes('image');
+  if (filter === 'doc')   return mimeType.includes('word') || mimeType.includes('doc') || mimeType.includes('text');
+  return true;
+}
+
+function fileCard(f) {
+  const { html, cls } = fileIconSVG(f.type);
+  return `
+  <div class="file-item">
+    <div class="file-thumb ${cls}">${html}</div>
+    <div class="file-info">
+      <div class="file-name-text">${f.name}</div>
+      <div class="file-meta-row">
+        <span class="file-date">${fmtDate(f.date)}</span>
+        <span class="file-size">${fmtSize(f.size)}</span>
+        ${f.note ? `<span class="file-folder" title="${f.note}">· ${f.note.slice(0,40)}${f.note.length > 40 ? '…' : ''}</span>` : ''}
+      </div>
+    </div>
+    <div class="file-actions">
+      <button class="btn btn-secondary btn-sm" onclick="viewFile('${f.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        View
+      </button>
+      <button class="btn btn-danger btn-sm" onclick="deleteFile('${f.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+      </button>
+    </div>
+  </div>`;
+}
+
+// ── Upload ──
+function openUploadModal() {
+  document.getElementById('uploadFolderId').value = currentFolderId;
+  selectedFileData = null;
+  document.getElementById('filePreviewWrap').innerHTML = '';
+  document.getElementById('uploadNote').value = '';
+  document.getElementById('uploadSubmitBtn').disabled = true;
+  document.getElementById('fileInput').value = '';
+  openModal('uploadModal');
+}
+
+function handleFileSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) { showToast('File too large — maximum size is 10 MB.', 'error'); return; }
+  selectedFileData = file;
+  const { html, cls } = fileIconSVG(file.type);
+
+  document.getElementById('filePreviewWrap').innerHTML = `
+    <div class="file-item" style="margin-top:12px;border-color:var(--primary-mid);background:var(--primary-light);">
+      <div class="file-thumb ${cls}">${html}</div>
+      <div class="file-info">
+        <div class="file-name-text">${file.name}</div>
+        <div class="file-meta-row">
+          <span class="file-size">${fmtSize(file.size)}</span>
+          <span class="file-date">· Today, ${new Date().toLocaleDateString('en-IN')}</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="clearFile()">Remove</button>
+    </div>`;
+  document.getElementById('uploadSubmitBtn').disabled = false;
+}
+
+function clearFile() {
+  selectedFileData = null;
+  document.getElementById('fileInput').value = '';
+  document.getElementById('filePreviewWrap').innerHTML = '';
+  document.getElementById('uploadSubmitBtn').disabled = true;
+}
+
+function doUpload() {
+  if (!selectedFileData) return;
+
+  const folderId = document.getElementById('uploadFolderId').value;
+  const note     = document.getElementById('uploadNote').value.trim();
+
+  Files.upload(selectedFileData, userId, folderId, note)
+    .then(msg => {
+      alert(msg);
+
+      closeModal('uploadModal');
+
+      loadFilesFromDB(folderId); // 🔥 reload from DB
+    });
+}
+
+// ── View File ──
+
+
+// ── Delete File ──
+function deleteFile(id) {
+
+  if (!confirm("Delete this file?")) return;
+
+  fetch(`http://localhost:3000/files/${id}`, {
+    method: "DELETE"
+  })
+  .then(res => res.text())
+  .then(msg => {
+    alert(msg);
+    loadFilesFromDB(currentFolderId);
+  });
+}
+
+// ── Drag & drop ──
+function onDragOver(e)  { e.preventDefault(); document.getElementById('dropZone').classList.add('dragover'); }
+function onDragLeave()  { document.getElementById('dropZone').classList.remove('dragover'); }
+function onDrop(e)      {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('dragover');
+  const fi = document.getElementById('fileInput');
+  if (e.dataTransfer.files.length) {
+    // Create a DataTransfer to assign files
+    const dt = new DataTransfer();
+    dt.items.add(e.dataTransfer.files[0]);
+    fi.files = dt.files;
+    handleFileSelect(fi);
+  }
+}
+
+// ── Key bindings ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeAllMenus();
+    if (currentFolderId) goBack();
+  }
+  if (e.key === 'Enter') {
+    const nm = document.getElementById('newFolderModal');
+    const rm = document.getElementById('renameFolderModal');
+    if (nm && nm.classList.contains('open')) createFolder();
+    if (rm && rm.classList.contains('open')) doRename();
+  }
+});
+
+function loadFolders() {
+  Folders.getAll(userId).then(folders => {
+
+    console.log("Folders from DB:", folders); // debug
+
+    const grid = document.getElementById("foldersGrid");
+
+    // clear old UI
+    grid.innerHTML = "";
+
+    // if no folders
+    if (!folders || folders.length === 0) {
+      grid.innerHTML = "<p>No folders found</p>";
+      return;
+    }
+
+    // create UI cards
+    folders.forEach(folder => {
+
+      const card = document.createElement("div");
+      card.className = "folder-card";
+
+      card.innerHTML = `
+        <div class="folder-icon">
+          ${folderSVG(folder.color)}
+        </div>
+
+        <div class="folder-name">
+          ${folder.name}
+        </div>
+
+        <div class="folder-relation">
+          ${folder.relation}
+        </div>
+      `;
+
+      card.onclick = () => {
+  openFolderFromDB(folder.id, folder.name, folder.relation);
+};
+
+grid.appendChild(card);
+    });
+
+  });
+}
+loadFolders();
+
+function openFolderFromDB(folderId, name, relation) {
+
+  currentFolderId = folderId;
+
+  document.getElementById('folderView').classList.add('hidden');
+  document.getElementById('fileView').classList.remove('hidden');
+
+  document.getElementById('fileViewTitle').textContent = name + "'s Records";
+  document.getElementById('fileViewSub').textContent =
+    "Medical records for " + name + " · " + relation;
+
+  loadFilesFromDB(folderId);
+}
+
+function loadFilesFromDB(folderId) {
+
+  Files.getByFolder(folderId).then(files => {
+
+    console.log("Files from DB:", files);
+
+    const el = document.getElementById("fileList");
+    el.innerHTML = "";
+
+    if (!files || files.length === 0) {
+      el.innerHTML = "<p>No files found</p>";
+      return;
+    }
+
+    files.forEach(f => {
+
+      const { html, cls } = fileIconSVG(f.type);
+
+      const item = document.createElement("div");
+      item.className = "file-item";
+
+      item.innerHTML = `
+        <div class="file-thumb ${cls}">
+          ${html}
+        </div>
+
+        <div class="file-info">
+          <div class="file-name-text">${f.name}</div>
+          <div class="file-meta-row">
+            <span>${fmtSize(f.size)}</span>
+            ${f.note ? `<span> · ${f.note}</span>` : ""}
+          </div>
+        </div>
+
+        <div class="file-actions">
+          <a href="http://localhost:3000/${f.path.replace(/\\/g,'/')}" target="_blank">
+            View
+          </a>
+        </div>
+      `;
+
+      el.appendChild(item);
+    });
+
+  });
+}
+renderFolders();
+init();
+</script>
+</body>
+</html>

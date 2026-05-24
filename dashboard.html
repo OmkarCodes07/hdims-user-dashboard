@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HDIMS – Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="nav-logo" onclick="window.location.href='dashboard.html'">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M12 8v8M8 12h8" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <div class="nav-logo-text">
+      <span class="brand">HDIMS</span>
+      <span class="tagline">Health Data Information & Management System</span>
+    </div>
+  </div>
+  <div class="nav-divider hide-mobile"></div>
+  <div class="nav-links" id="mainNav"></div>
+  <div class="nav-spacer"></div>
+  <div class="nav-search-wrap hide-mobile">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="nav-search" type="text" placeholder="Search records…" oninput="globalSearch(this.value)">
+  </div>
+  <div class="nav-avatar" id="navAvatar"></div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- Greeting -->
+  <div class="greeting-section">
+    <div>
+      <h1 id="greeting">Good morning</h1>
+      <p id="subGreeting">Here's your family health summary for today.</p>
+    </div>
+    <button class="btn btn-primary" onclick="window.location.href='upload.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:16px;height:16px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload File
+    </button>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row" id="statsRow"></div>
+
+  <!-- Quick Actions -->
+  <div>
+    <div class="section-hdr"><h2>Quick Actions</h2></div>
+    <div class="quick-actions" id="quickActions"></div>
+  </div>
+
+  <!-- Two-column section -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" class="two-col">
+
+    <!-- Family Members -->
+    <div class="card">
+      <div class="card-body">
+        <div class="section-hdr">
+          <div>
+            <h2>Family Members</h2>
+            <p class="text-muted text-sm" style="margin-top:2px;" id="familyCount"></p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="window.location.href='folders.html'">Manage</button>
+        </div>
+        <div id="familyMemberCards"></div>
+      </div>
+    </div>
+
+    <!-- Recent Files -->
+    <div class="card">
+      <div class="card-body">
+        <div class="section-hdr">
+          <div>
+            <h2>Recent Records</h2>
+            <p class="text-muted text-sm" style="margin-top:2px;">Last 5 uploaded files</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="window.location.href='folders.html'">View All</button>
+        </div>
+        <div id="recentFiles" class="file-list"></div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<style>
+  @media (max-width:768px) { .two-col { grid-template-columns:1fr !important; } }
+</style>
+<script src="js/script.js"></script>
+<script>
+const session = JSON.parse(localStorage.getItem("user"));
+if (!session) window.location.href = "index.html";
+if (!session) throw new Error('Not logged in');
+
+buildNav('dashboard');
+buildAvatar();
+
+// Greeting
+(function() {
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = g + ', ' + session.name.split(' ')[0] + '!';
+  document.getElementById('subGreeting').textContent = 'Here\'s your family health summary for ' + new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }) + '.';
+})();
+
+// Quick Actions
+document.getElementById('quickActions').innerHTML = `
+  <button class="qa-btn" onclick="window.location.href='upload.html'">
+    <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+    <span class="qa-label">Upload Medical File</span>
+    <span class="qa-sub">PDF, Image, Document</span>
+  </button>
+  <button class="qa-btn" onclick="window.location.href='folders.html'">
+    <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+    <span class="qa-label">Family Folders</span>
+    <span class="qa-sub">Browse all members</span>
+  </button>
+  <button class="qa-btn" onclick="window.location.href='folders.html#new'">
+    <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
+    <span class="qa-label">Add Family Member</span>
+    <span class="qa-sub">Create a new folder</span>
+  </button>
+  <button class="qa-btn" onclick="window.location.href='settings.html'">
+    <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+    <span class="qa-label">Account Settings</span>
+    <span class="qa-sub">Profile & preferences</span>
+  </button>
+`;
+
+// Stats
+function renderStats() {
+
+  fetch(`http://localhost:3000/folders/${session.id}`)
+    .then(res => res.json())
+    .then(folders => {
+
+      fetch(`http://localhost:3000/files/user/${session.id}`)
+        .then(res => res.json())
+        .then(files => {
+
+          const thisMonth = files.filter(f => {
+            const d = new Date(f.created_at);
+            const now = new Date();
+            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+          });
+
+          document.getElementById('statsRow').innerHTML = `
+            <div class="stat-card">
+              <div class="stat-body">
+                <div class="num">${folders.length}</div>
+                <div class="lbl">Family Folders</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-body">
+                <div class="num">${files.length}</div>
+                <div class="lbl">Total Records</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-body">
+                <div class="num">${thisMonth.length}</div>
+                <div class="lbl">This Month</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-body">
+                <div class="num">${folders.length}</div>
+                <div class="lbl">Members</div>
+              </div>
+            </div>
+          `;
+        });
+
+    });
+}
+
+// Family members
+function renderFamily() {
+
+  fetch(`http://localhost:3000/folders/${session.id}`)
+    .then(res => res.json())
+    .then(folders => {
+
+      const el = document.getElementById('familyMemberCards');
+      document.getElementById('familyCount').textContent =
+        folders.length + ' member' + (folders.length !== 1 ? 's' : '');
+
+      if (!folders.length) {
+        el.innerHTML = "<p>No members yet</p>";
+        return;
+      }
+
+      el.innerHTML = folders.map(f => `
+        <div class="family-member-row"
+             onclick="window.location.href='folders.html#${f.id}'">
+
+          <div style="flex:1;">
+            <div class="fmr-name">${f.name}</div>
+            <div class="fmr-count">${f.relation}</div>
+          </div>
+
+        </div>
+      `).join('');
+    });
+}
+
+// Recent files
+function renderRecent() {
+
+  fetch(`http://localhost:3000/files/user/${session.id}`)
+    .then(res => res.json())
+    .then(files => {
+
+      const el = document.getElementById('recentFiles');
+
+      if (!files.length) {
+        el.innerHTML = "<p>No records yet</p>";
+        return;
+      }
+
+      el.innerHTML = files.slice(0,5).map(f => `
+        <div class="file-item">
+          <div class="file-info">
+            <div class="file-name-text">${f.name}</div>
+            <div class="file-meta-row">
+              <span>${new Date(f.created_at).toLocaleDateString()}</span>
+            </div>
+          </div>
+
+          <a href="http://localhost:3000/${f.path}" target="_blank">
+            View
+          </a>
+        </div>
+      `).join('');
+    });
+}
+
+// Global search redirect
+function globalSearch(q) {
+  if (q.length > 1) window.location.href = 'folders.html?search=' + encodeURIComponent(q);
+}
+function loadDashboard() {
+
+  // LOAD FOLDERS
+  fetch(`http://localhost:3000/folders/${session.id}`)
+    .then(res => res.json())
+    .then(folders => {
+
+      const fm = document.querySelector(".family-members");
+      fm.innerHTML = "";
+
+      if (!folders.length) {
+        fm.innerHTML = "<p>No family members</p>";
+      } else {
+        folders.forEach(f => {
+          fm.innerHTML += `
+            <div class="member-card">
+              <div>${f.name}</div>
+            </div>
+          `;
+        });
+      }
+
+    });
+
+  // LOAD RECENT FILES
+  fetch(`http://localhost:3000/files/user/${session.id}`)
+    .then(res => res.json())
+    .then(files => {
+
+      const rec = document.querySelector(".recent-records");
+      rec.innerHTML = "";
+
+      if (!files.length) {
+        rec.innerHTML = "<p>No records found</p>";
+      } else {
+        files.slice(0,5).forEach(f => {
+          rec.innerHTML += `
+            <div class="file-item">
+              <div>${f.name}</div>
+              <a href="http://localhost:3000/${f.path}" target="_blank">View</a>
+            </div>
+          `;
+        });
+      }
+
+    });
+}
+loadDashboard();
+renderStats();
+renderFamily();
+renderRecent();
+</script>
+</body>
+</html>

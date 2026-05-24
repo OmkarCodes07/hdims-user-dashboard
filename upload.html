@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HDIMS – Upload File</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="nav-logo" onclick="window.location.href='dashboard.html'" style="cursor:pointer;">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M12 8v8M8 12h8" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <div class="nav-logo-text">
+      <span class="brand">HDIMS</span>
+      <span class="tagline">Health Data Information & Management System</span>
+    </div>
+  </div>
+  <div class="nav-divider hide-mobile"></div>
+  <div class="nav-links" id="mainNav"></div>
+  <div class="nav-spacer"></div>
+  <div class="nav-avatar" id="navAvatar"></div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <h1>Upload Medical File</h1>
+      <p>Add a new medical record to a family member's folder.</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;" class="upload-grid">
+
+    <!-- Upload Card -->
+    <div class="card">
+      <div class="card-body">
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="dropZone"
+             onclick="document.getElementById('fileInput').click()"
+             ondragover="onDragOver(event)" ondragleave="onDragLeave()" ondrop="onDrop(event)">
+          <div class="dz-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h4>Drop your file here</h4>
+          <p>or <label onclick="event.stopPropagation(); document.getElementById('fileInput').click()">browse to choose</label></p>
+          <p style="margin-top:8px;font-size:12px;color:var(--muted);">
+            Supported: PDF, JPG, PNG, GIF, DOC, DOCX, TXT &nbsp;·&nbsp; Max 10 MB
+          </p>
+          <input type="file" id="fileInput" style="display:none;"
+                 accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.txt"
+                 onchange="handleFileSelect(this)">
+        </div>
+
+        <!-- File Preview -->
+        <div id="filePreviewWrap" style="margin-top:16px;"></div>
+
+        <!-- Form Fields -->
+        <div style="margin-top:20px;">
+          <div class="form-group">
+            <label class="form-label" for="folderSelect">Family Member Folder <span class="req">*</span></label>
+            <select class="form-select" id="folderSelect">
+              <option value="">— Select a family member —</option>
+            </select>
+            <div class="form-error" id="folderSelectError"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="uploadNote">Notes (optional)</label>
+            <input class="form-input" type="text" id="uploadNote"
+                   placeholder="e.g. Dr. Sharma, Apollo Hospital, Routine checkup">
+            <div class="form-hint">Add any relevant context about this document.</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-full" id="uploadBtn" onclick="doUpload()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width:18px;height:18px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Upload to HDIMS
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Tips Sidebar -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="card-body">
+          <h3 style="font-size:14px;font-weight:700;margin-bottom:14px;">Tips for uploading</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:600;">Use descriptive file names</div>
+                <div style="font-size:12px;color:var(--muted);">e.g. "blood-test-jan-2025.pdf" instead of "scan0001.pdf"</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:600;">Add notes for context</div>
+                <div style="font-size:12px;color:var(--muted);">Include doctor name, hospital, or purpose for easy searching.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:600;">Choose the right folder</div>
+                <div style="font-size:12px;color:var(--muted);">Select the family member whose record this belongs to.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h3 style="font-size:14px;font-weight:700;margin-bottom:10px;">Recent Uploads</h3>
+          <div id="recentUploads"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<style>
+  @media (max-width:900px) {
+    .upload-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
+<script src="js/script.js"></script>
+<script>
+const session = Auth.require();
+if (!session) throw new Error('Not logged in');
+
+buildNav('upload');
+buildAvatar();
+
+let selectedFileData = null;
+
+
+// Recent uploads
+function renderRecent() {
+
+  const session = JSON.parse(localStorage.getItem("user"));
+
+  fetch(`http://localhost:3000/files/user/${session.id}`)
+    .then(res => res.json())
+    .then(files => {
+
+      const el = document.getElementById('recentUploads');
+
+      if (!files.length) {
+        el.innerHTML = "<p>No uploads yet</p>";
+        return;
+      }
+
+      el.innerHTML = files.slice(0,4).map(f => `
+        <div class="file-item">
+          <div>${f.name}</div>
+          <a href="http://localhost:3000/${f.path}" target="_blank">View</a>
+        </div>
+      `).join('');
+    });
+}
+
+function handleFileSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) { showToast('File too large — maximum size is 10 MB.', 'error'); return; }
+  selectedFileData = file;
+  const { html, cls } = fileIconSVG(file.type);
+
+  document.getElementById('filePreviewWrap').innerHTML = `
+    <div class="file-item" style="border-color:var(--primary-mid);background:var(--primary-light);">
+      <div class="file-thumb ${cls}">${html}</div>
+      <div class="file-info">
+        <div class="file-name-text">${file.name}</div>
+        <div class="file-meta-row">
+          <span class="file-size">${fmtSize(file.size)}</span>
+          <span class="file-date">· Uploading today</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="clearFile()">Remove</button>
+    </div>`;
+
+  checkReady();
+}
+
+function clearFile() {
+  selectedFileData = null;
+  document.getElementById('fileInput').value = '';
+  document.getElementById('filePreviewWrap').innerHTML = '';
+  checkReady();
+}
+
+function checkReady() {
+  document.getElementById('uploadBtn').disabled = !selectedFileData;
+}
+
+function doUpload() {
+  const folderId = document.getElementById('folderSelect').value;
+
+  if (!folderId) {
+    showFieldError('folderSelect', 'Please select a folder');
+    return;
+  }
+
+  if (!selectedFileData) return;
+
+  const note = document.getElementById('uploadNote').value.trim();
+
+  const session = JSON.parse(localStorage.getItem("user"));
+  const userId = session.id;
+
+  const btn = document.getElementById('uploadBtn');
+  btn.disabled = true;
+  btn.textContent = "Uploading...";
+
+  Files.upload(selectedFileData, userId, folderId, note)
+    .then(msg => {
+      alert(msg);
+
+      clearFile();
+      document.getElementById('uploadNote').value = "";
+
+      btn.disabled = false;
+      btn.textContent = "Upload to HDIMS";
+
+      loadFolderOptions(); // refresh
+    })
+    .catch(() => {
+      alert("Upload failed");
+      btn.disabled = false;
+    });
+}
+
+// Drag & drop
+function onDragOver(e)  { e.preventDefault(); document.getElementById('dropZone').classList.add('dragover'); }
+function onDragLeave()  { document.getElementById('dropZone').classList.remove('dragover'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('dragover');
+  if (e.dataTransfer.files.length) {
+    const dt = new DataTransfer();
+    dt.items.add(e.dataTransfer.files[0]);
+    const fi = document.getElementById('fileInput');
+    fi.files = dt.files;
+    handleFileSelect(fi);
+  }
+}
+function loadFolderOptions() {
+
+  const session = JSON.parse(localStorage.getItem("user"));
+  const userId = session.id;
+
+  fetch(`http://localhost:3000/folders/${userId}`)
+    .then(res => res.json())
+    .then(folders => {
+
+      console.log("Folders:", folders); // DEBUG
+
+      const select = document.getElementById("folderSelect");
+
+      select.innerHTML = '<option value="">Select Folder</option>';
+
+      folders.forEach(f => {
+        select.innerHTML += `<option value="${f.id}">${f.name}</option>`;
+      });
+
+    });
+}
+loadFolderOptions();
+renderRecent();
+</script>
+</body>
+</html>
