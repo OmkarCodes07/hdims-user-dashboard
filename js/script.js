@@ -2,7 +2,7 @@
    HDIMS – Shared JavaScript
    Handles: Auth, LocalStorage, Utilities, Helpers
 ═══════════════════════════════════════════════════════════ */
-const API = "http://localhost:3000";
+const API = "https://hdims-user-dashboard.up.railway.app";
 'use strict';
 
 // ── STORAGE KEYS ──────────────────────────────────────────
